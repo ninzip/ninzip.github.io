@@ -1,0 +1,79 @@
+/* 고운돋움: 새로 추가한 글자도 표시하도록 전체 웹폰트 사용. */
+@import url('https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap');
+@font-face {
+  font-family: GowunDodumPreview;
+  src: url("assets/gowun-dodum-preview.woff") format("woff");
+  font-weight: 400;
+  font-display: swap;
+}
+/* 색상은 이곳에서 수정하세요. */
+:root{--ink:#403b42;--accent:#50454b;--muted:#796f75;--line:#eee9ea;--paper:#ffffff;--pink:#f4e0e3}
+
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.85 "Gowun Dodum",GowunDodumPreview,"Malgun Gothic",sans-serif;color:var(--ink);background:#faf7f7;padding:36px 15px;min-height:100vh}
+
+.page{max-width:750px;margin:auto;background:var(--paper);border:1px solid #eae5e7;box-shadow:0 10px 42px #403b420d}
+
+.hero{position:relative;height:244px;display:flex;align-items:center;padding:28px 40px;overflow:hidden;isolation:isolate;background:#faf7f7;border-bottom:1px solid #eee9ea}
+
+
+.name{z-index:1}
+.name h1{font-weight:400;font-size:39px;color:#403b42;margin:0 0 8px;line-height:1.3;letter-spacing:2px}
+.name p{font-size:12px;color:#796f75;margin:0}
+
+.sprite{position:absolute;right:2%;top:2px;width:53%;max-width:360px;height:auto;object-fit:contain;pointer-events:none}
+
+.layout{display:grid;grid-template-columns:145px 1fr;min-height:420px}
+
+nav{padding:27px 13px;display:flex;flex-direction:column;gap:5px}
+
+nav button{font:inherit;background:transparent;border:0;color:#777078;text-align:left;font-size:12px;padding:9px 10px;white-space:nowrap;cursor:pointer}
+
+nav button[aria-selected="true"]{background:#f4e0e3;color:#55434a;border-left:2px solid #b9a0a5;padding-left:8px}
+
+button:focus-visible,a:focus-visible{outline:2px dashed #b9a0a5;outline-offset:2px}
+
+main{padding:31px 30px 35px 10px;min-width:0}
+main h2{font-size:17px;font-weight:400;color:var(--accent);margin:0 0 18px;padding-bottom:7px;border-bottom:1px solid var(--line)}
+
+main p{margin:0 0 16px;word-break:keep-all;overflow-wrap:anywhere}
+
+.cp{display:grid;grid-template-columns:74px 1fr;column-gap:8px;row-gap:8px;border-top:1px solid var(--line);margin-top:24px;padding-top:16px;font-size:12px}
+.cp span:nth-child(odd){color:var(--muted)}
+
+ul{list-style:none;margin:0;padding:0}
+li{border-bottom:1px solid var(--line);padding:11px 0}
+
+.works{margin-bottom:25px}
+details{border-bottom:1px solid var(--line);padding:3px 0}
+summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;padding:9px 0;color:#51474e}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";color:#8b8187}
+details[open] summary:after{content:"−"}
+details p{font-size:12px;border-left:2px solid #e6d5d9;padding-left:12px;margin:3px 0 12px}
+
+.message{padding-bottom:15px;margin-bottom:15px;border-bottom:1px solid var(--line)}
+.message strong{font-weight:400;font-size:11px;color:var(--muted);display:block;margin-bottom:6px}
+.message p{margin:0}
+
+footer{text-align:right;padding:12px 23px;border-top:1px solid var(--line);font-size:11px;background:var(--paper)}
+footer a{text-decoration:none;color:var(--muted)}
+[hidden]{display:none!important}
+
+@media(max-width:520px){body{padding:12px 8px}
+.hero{height:188px;padding:19px}
+.name h1{font-size:32px}
+.sprite{width:64%;max-width:270px;height:auto;right:-5px;top:5px}
+.layout{display:block}
+nav{padding:12px 8px 0;flex-direction:row;gap:2px}
+nav button{font-size:10px;flex:1;padding:8px 4px;text-align:center}
+nav button[aria-selected="true"]{border-left:0;border-bottom:2px solid #b9a0a5;padding:8px 4px}
+main{padding:22px 17px 27px}
+}
+
+/* 키보드로도 메뉴와 장르 목록을 이용할 수 있습니다. */
+summary:focus-visible { outline: 2px dashed #b9a0a5; outline-offset: 3px; }
+details p { white-space: pre-line; }
+@media(max-width:360px) { nav { flex-wrap: wrap; } nav button { flex-basis: 45%; } }
+
+.cp { margin-bottom: 24px; }
