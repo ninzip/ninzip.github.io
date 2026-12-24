@@ -1,0 +1,65 @@
+@import url('https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap');*{box-sizing:border-box}
+body{margin:0;background:#f7edf1;display:grid;place-items:center;min-height:100vh;font-family:'Gowun Dodum','Malgun Gothic',sans-serif;color:#594c53}
+.sheet{width:1100px;max-width:100%;min-height:740px;padding:36px;background:repeating-linear-gradient(90deg,#fff8fa 0 22px,#f9eaf0 22px 44px);position:relative}
+.paper{min-height:668px;background:#fffdfb;border:1px solid #e6cbd5;padding:42px 48px;position:relative}
+.paper:before,.paper:after{content:'';position:absolute;left:0;right:0;height:12px;background:radial-gradient(ellipse at 50% 0,transparent 7px,#e7cbd6 7.5px,transparent 8.5px) repeat-x;background-size:24px 12px}
+.paper:before{top:0}
+.paper:after{bottom:0;transform:rotate(180deg)}
+header{display:flex;justify-content:flex-end;align-items:center;border-bottom:1px solid #ecdbe2;padding-bottom:14px;color:#a98192;letter-spacing:3px;font-size:13px}
+.layout{display:grid;grid-template-columns:250px 1fr;gap:40px;margin-top:30px}
+.identity{text-align:center;border-right:1px solid #ecdbe2;padding:28px 32px 0 0}
+.portrait{width:190px;height:190px;border-radius:50%;border:5px solid #fff;outline:1px solid #e4c9d4;object-fit:cover}
+.name{font:400 58px "Gowun Dodum","Malgun Gothic",sans-serif;color:#a77b8e;margin:16px 0 0}
+.handle{font-size:15px;color:#9e8791}
+.nick{margin-top:14px;font-size:18px}
+.content{display:grid;grid-template-columns:1fr 1fr;gap:24px 28px}
+section{min-width:0}
+section.wide{grid-column:1/-1}
+h2{font-size:18px;font-weight:400;color:#a7798d;margin:0 0 10px;display:flex;align-items:center;gap:10px}
+h2 span{font:italic 23px Georgia,serif;color:#c69bad}
+h2:after{content:'';height:1px;background:#ecdbe2;flex:1}
+p{font-size:18px;line-height:1.7;margin:0}
+.main{color:#a66d86;font-weight:bold}
+.waiting{color:#829cab}
+.sub{padding-left:14px}
+
+/* 작은 화면에서는 프로필 카드가 화면에 맞게 재배치됩니다. */
+@media (max-width: 850px) {
+  .sheet { padding: 24px; min-height: 0; }
+  .paper { padding: 30px; min-height: 0; }
+  .layout { grid-template-columns: 190px 1fr; gap: 25px; }
+  .identity { padding-right: 20px; }
+  .portrait { width: 145px; height: 145px; }
+  .name { font-size: 52px; }
+  .content { gap: 20px; }
+  p { font-size: 16px; }
+}
+@media (max-width: 620px) {
+  .sheet { padding: 14px; }
+  .paper { padding: 24px 20px 32px; }
+  .layout { grid-template-columns: 1fr; gap: 24px; margin-top: 18px; }
+  .identity { border-right: none; border-bottom: 1px solid #ecdbe2; padding: 0 0 22px; }
+  .portrait { width: 136px; height: 136px; }
+  .name { font-size: 45px; margin-top: 8px; }
+  .nick { margin-top: 8px; }
+  .content { gap: 20px 16px; }
+  h2 { font-size: 16px; }
+  p { overflow-wrap: anywhere; }
+}
+@media (max-width: 360px) {
+  .content { grid-template-columns: 1fr; }
+}
+@media print {
+  @page { size: 1100px 740px; margin: 0; }
+  body { background: white; display: block; }
+  .sheet { width: 1100px; max-width: none; min-height: 740px; padding: 36px; }
+  .paper { min-height: 668px; padding: 42px 48px; }
+  .layout { grid-template-columns: 250px 1fr; gap: 40px; margin-top: 30px; }
+  .identity { border-right: 1px solid #ecdbe2; border-bottom: none; padding: 28px 32px 0 0; }
+  .portrait { width: 190px; height: 190px; }
+  .name { font-size: 58px; margin-top: 16px; }
+  .content { grid-template-columns: 1fr 1fr; gap: 24px 28px; }
+  h2 { font-size: 18px; }
+  p { font-size: 18px; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
