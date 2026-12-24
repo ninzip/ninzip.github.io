@@ -3,87 +3,7 @@
   'use strict';
   const EXPORT_WIDTH = 1100;
   const PIXEL_RATIO = 2;
-  const FONT_CSS_URL = 'https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap';
-  const EXPORT_FONT = 'NinExportGowunDodum';
-  const fontDataCache = new Map();
-
-  function matchesRange(range, code) {
-    return range.split(',').some(value => {
-      const token = value.trim().replace(/^U\+/i, '');
-      if (!token) return false;
-      if (token.includes('?')) {
-        return code >= parseInt(token.replace(/\?/g, '0'), 16) &&
-               code <= parseInt(token.replace(/\?/g, 'F'), 16);
-      }
-      const [first, last = first] = token.split('-');
-      return code >= parseInt(first, 16) && code <= parseInt(last, 16);
-    });
-  }
-
-  function fontData(url) {
-    if (!fontDataCache.has(url)) {
-      const promise = fetch(url, { mode: 'cors' }).then(response => {
-        if (!response.ok) throw new Error('고운돋움 폰트 파일을 내려받지 못했어요.');
-        return response.blob();
-      }).then(blob => new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = reject;
-        reader.readAsDataURL(blob);
-      })).catch(error => { fontDataCache.delete(url); throw error; });
-      fontDataCache.set(url, promise);
-    }
-    return fontDataCache.get(url);
-  }
-
-  async function makeEmbeddedFontCSS(text) {
-    const response = await fetch(FONT_CSS_URL, { mode: 'cors' });
-    if (!response.ok) throw new Error('고운돋움 폰트 정보를 불러오지 못했어요.');
-    const css = await response.text();
-    const codes = [...new Set(Array.from(text, char => char.codePointAt(0)))];
-    const rules = [...css.matchAll(/@font-face\s*\{([^}]+)\}/gi)].filter(match => {
-      const range = match[1].match(/unicode-range\s*:\s*([^;]+)/i);
-      return !range || codes.some(code => matchesRange(range[1], code));
-    });
-    if (!rules.length) throw new Error('고운돋움 글꼴을 찾을 수 없어요.');
-    return (await Promise.all(rules.map(async match => {
-      let rule = match[1];
-      const urls = [...rule.matchAll(/url\(\s*(['"]?)([^)'"]+)\1\s*\)/gi)];
-      if (!urls.length) throw new Error('고운돋움 파일 주소가 없어요.');
-      for (const entry of urls) {
-        const source = new URL(entry[2], FONT_CSS_URL).href;
-        const dataURL = await fontData(source);
-        rule = rule.replace(entry[0], 'url("' + dataURL + '")');
-      }
-      rule = rule.replace(/font-family\s*:[^;]+;/i, 'font-family:"' + EXPORT_FONT + '";');
-      rule = rule.replace(/font-display\s*:[^;]+;/i, 'font-display:block;');
-      return '@font-face{' + rule + '}';
-    }))).join('\n');
-  }
-
-  async function prepareExportFont(doc, card) {
-    const text = card.innerText || card.textContent || '';
-    const css = await makeEmbeddedFontCSS(text);
-    const style = doc.createElement('style');
-    style.textContent = css;
-    (doc.head || doc.documentElement).append(style);
-    // Apply the embedded font only to elements that already used Gowun Dodum.
-    // This preserves the existing Georgia numerals, font sizes and weights.
-    const elements = [card, ...card.querySelectorAll('*')];
-    const families = elements.map(el => doc.defaultView.getComputedStyle(el).fontFamily);
-    elements.forEach((el, i) => {
-      if (/Gowun Dodum/i.test(families[i])) {
-        el.style.fontFamily = families[i].replace(/["']?Gowun Dodum["']?/gi, '"' + EXPORT_FONT + '"');
-      }
-    });
-    const faces = await doc.fonts.load('400 18px "' + EXPORT_FONT + '"', text);
-    if (!faces.length || faces.some(face => face.status !== 'loaded')) {
-      throw new Error('고운돋움 로딩에 실패했어요. 대체 글꼴로 저장하지 않았어요.');
-    }
-    await doc.fonts.ready;
-    return css;
-  }
-  const LIBRARY_URL = 'https://cdn.jsdelivr.net/npm/html-to-image@1.11.13/dist/html-to-image.js';
+  const LIBRARY_URL = 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js';
 
   function withTimeout(promise, ms, message) {
     let timer;
@@ -135,12 +55,23 @@
           if (!image.naturalWidth) throw new Error('프로필 사진을 불러오지 못했어요.');
         }))
       ]), 20000, '사진 또는 글꼴을 불러오지 못했어요.');
-      // Pass self-contained @font-face rules directly into the SVG renderer.
-      // Waiting for document.fonts alone does not embed fonts in the exported image.
-      const fontEmbedCSS = await withTimeout(
-        prepareExportFont(doc, card), 30000,
-        '고운돋움을 불러오지 못했어요. 대체 글꼴로 저장하지 않았어요.'
-      );
+      // html2canvas paints text with Canvas 2D using fonts loaded in this browser.
+      // Replace the one unsupported repeating CSS gradient with its exact 44px tile.
+      const background = doc.defaultView.getComputedStyle(card).backgroundImage;
+      const colors = [...background.matchAll(/rgba?\([^)]*\)/gi)].map(m => m[0]);
+      if (background.startsWith('repeating-linear-gradient') && colors.length >= 2) {
+        const tile = doc.createElement('canvas');
+        tile.width = 88;
+        tile.height = 2;
+        const ctx = tile.getContext('2d');
+        ctx.fillStyle = colors[0];
+        ctx.fillRect(0, 0, 88, 2);
+        ctx.fillStyle = colors.find(color => color !== colors[0]) || colors[0];
+        ctx.fillRect(44, 0, 44, 2);
+        card.style.backgroundImage = 'url("' + tile.toDataURL('image/png') + '")';
+        card.style.backgroundSize = '44px 1px';
+        card.style.backgroundRepeat = 'repeat';
+      }
       const loaded = new Promise((resolve, reject) => {
         const script = doc.createElement('script');
         script.src = LIBRARY_URL;
@@ -149,15 +80,27 @@
         doc.head.append(script);
       });
       await withTimeout(loaded, 20000, '이미지 저장 기능을 불러오지 못했어요.');
-      const api = frame.contentWindow.htmlToImage;
-      if (!api || typeof api.toBlob !== 'function') throw new Error('PNG 저장 기능을 열지 못했어요.');
+      const render = frame.contentWindow.html2canvas;
+      if (typeof render !== 'function') throw new Error('PNG 저장 기능을 열지 못했어요.');
       const height = Math.ceil(card.getBoundingClientRect().height);
-      const blob = await withTimeout(api.toBlob(card, {
-        width: EXPORT_WIDTH, height,
-        pixelRatio: PIXEL_RATIO,
-        fontEmbedCSS,
-        skipAutoScale: true
+      const canvas = await withTimeout(render(card, {
+        width: EXPORT_WIDTH, height, scale: PIXEL_RATIO,
+        windowWidth: EXPORT_WIDTH, windowHeight: height,
+        useCORS: true, allowTaint: false, logging: false,
+        backgroundColor: null,
+        onclone: async clonedDoc => {
+          if (clonedDoc.fonts) await clonedDoc.fonts.ready;
+          const images = clonedDoc.querySelectorAll('.sheet img');
+          await Promise.all([...images].map(async image => {
+            try { await image.decode(); }
+            catch { if (!image.naturalWidth) throw new Error('사진을 불러오지 못했어요.'); }
+          }));
+        }
       }), 45000, '이미지 생성 시간이 초과됐어요.');
+      if (canvas.width !== EXPORT_WIDTH * PIXEL_RATIO || canvas.height !== height * PIXEL_RATIO) {
+        throw new Error('이미지 해상도가 올바르지 않아요.');
+      }
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
       if (!blob || blob.type !== 'image/png' || blob.size === 0) throw new Error('PNG 파일을 생성하지 못했어요.');
       return blob;
     } finally {
@@ -172,6 +115,7 @@
     button.type = 'button';
     button.id = 'save-profile-png';
     button.textContent = 'PNG 저장';
+    button.title = 'Canvas 내보내기 v3';
     Object.assign(button.style, {
       position: 'fixed', bottom: '16px', right: '16px', zIndex: '1000',
       background: '#fffdfb', border: '1px solid #e3c7d2',
